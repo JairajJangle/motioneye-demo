@@ -21,6 +21,15 @@
   main.one button { display: none; }
   main.one button.open { display: block; }
   main.one img { height: calc(100vh - 80px); aspect-ratio: auto; object-fit: contain; }
+  [hidden] { display: none !important; }
+  form { max-width: 360px; margin: 0 auto; padding: 32px 16px 16px; }
+  label { display: block; margin-top: 16px; }
+  form input[type=text], form input[type=password] { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 1px solid #888; border-radius: 4px; background: #111; color: #eee; font: inherit; }
+  .remember { display: flex; align-items: center; }
+  .remember input { width: 20px; height: 20px; margin-right: 8px; }
+  div.button { margin-top: 24px; padding: 12px; border: 2px solid transparent; border-radius: 4px; background: #1f6fa5; color: #fff; text-align: center; cursor: pointer; }
+  form input:focus, div.button:focus { border-color: #fff; outline: none; }
+  #error { margin-top: 16px; color: #ff9d9d; }
   footer { padding: 12px 16px 24px; color: #bbb; font-size: 14px; }
   footer p + p { margin-top: 8px; }
   a { color: #7cc0ee; }
@@ -28,16 +37,24 @@
 </head>
 <body>
 <header><b>motionEye</b> demo</header>
-<main id="cameras">
+<!-- The ids and the button's classes are those of motionEye's own sign-in form: version 1.x of the app fills it in. -->
+<form id="login" autocomplete="off">
+  <h1 style="font-size: 20px">Sign in</h1>
+  <label>Username <input id="usernameEntry" type="text" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+  <label>Password <input id="passwordEntry" type="password" autocomplete="off"></label>
+  <label class="remember"><input id="rememberCheck" type="checkbox"> Remember me</label>
+  <p id="error" role="alert" hidden>Wrong username or password. Use demo and demo1234.</p>
+  <div class="button dialog mouse-effect default" role="button" tabindex="0">Sign in</div>
+  <p style="margin-top: 16px">Demo account: username <b>demo</b>, password <b>demo1234</b></p>
+</form>
+<main id="cameras" hidden>
   <button type="button"><img src="feeder.webp" alt="Birds at a feeder"><span class="name">Bird feeder</span><span class="time"></span></button>
   <button type="button"><img src="garden.webp" alt="Coyotes in a garden at night"><span class="name">Garden</span><span class="time"></span></button>
   <button type="button"><img src="parking.webp" alt="A parking lot"><span class="name">Parking lot</span><span class="time"></span></button>
   <button type="button"><img src="highway.webp" alt="Cars on a highway at night"><span class="name">Highway</span><span class="time"></span></button>
 </main>
-<!-- Version 1.x of the app ticks this box once a page has loaded. -->
-<input id="rememberCheck" type="checkbox" hidden>
 <footer>
-  <p>Sample videos, not real cameras. This page stands in for a motionEye server so that anyone can try the motionEye app. No username or password is needed. Select a camera to enlarge it, and select it again to go back.</p>
+  <p>Sample videos, not real cameras. This page stands in for a motionEye server so that anyone can try the motionEye app. Select a camera to enlarge it, and select it again to go back.</p>
   <p>Videos, shortened and resized, from Wikimedia Commons:
     <a href="https://commons.wikimedia.org/wiki/File:Chipping_sparrow_and_black-capped_chickadee.webm">Bird feeder</a> by kev0nte 77x, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
     <a href="https://commons.wikimedia.org/wiki/File:Cars_driving_at_night.webm">Highway</a> by Editor, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
@@ -46,6 +63,20 @@
 </footer>
 <script>
   const main = document.getElementById('cameras');
+  const form = document.getElementById('login');
+  const username = document.getElementById('usernameEntry');
+  const password = document.getElementById('passwordEntry');
+  const signIn = () => {
+    const ok = username.value.trim().toLowerCase() === 'demo' && password.value.trim() === 'demo1234';
+    form.hidden = ok;
+    main.hidden = !ok;
+    document.getElementById('error').hidden = ok;
+  };
+  const submit = form.querySelector('div.button');
+  submit.addEventListener('click', signIn);
+  form.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || (event.key === ' ' && event.target === submit)) { event.preventDefault(); signIn(); }
+  });
   const buttons = [...main.querySelectorAll('button')];
   buttons.forEach((button) => button.addEventListener('click', () => {
     const open = main.classList.toggle('one');
