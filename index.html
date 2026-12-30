@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>motionEye demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #212121; color: #eee; font: 16px/1.4 system-ui, sans-serif; }
+  header { background: #414141; padding: 12px 16px; font-size: 20px; }
+  header b { color: #3498db; font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 8px; padding: 8px; }
+  button { position: relative; display: block; width: 100%; padding: 0; border: 2px solid transparent; background: #000; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:focus-visible { border-color: #3498db; outline: none; }
+  img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .name, .time { position: absolute; bottom: 8px; padding: 2px 8px; background: rgba(0, 0, 0, .65); font-size: 14px; }
+  .name { left: 8px; }
+  .time { right: 8px; font-variant-numeric: tabular-nums; }
+  main.one { display: block; }
+  main.one button { display: none; }
+  main.one button.open { display: block; }
+  main.one img { height: calc(100vh - 80px); aspect-ratio: auto; object-fit: contain; }
+  footer { padding: 12px 16px 24px; color: #bbb; font-size: 14px; }
+  footer p + p { margin-top: 8px; }
+  a { color: #7cc0ee; }
+</style>
+</head>
+<body>
+<header><b>motionEye</b> demo</header>
+<main id="cameras">
+  <button type="button"><img src="feeder.webp" alt="Birds at a feeder"><span class="name">Bird feeder</span><span class="time"></span></button>
+  <button type="button"><img src="garden.webp" alt="Coyotes in a garden at night"><span class="name">Garden</span><span class="time"></span></button>
+  <button type="button"><img src="parking.webp" alt="A parking lot"><span class="name">Parking lot</span><span class="time"></span></button>
+  <button type="button"><img src="highway.webp" alt="Cars on a highway at night"><span class="name">Highway</span><span class="time"></span></button>
+</main>
+<!-- Version 1.x of the app ticks this box once a page has loaded. -->
+<input id="rememberCheck" type="checkbox" hidden>
+<footer>
+  <p>Sample videos, not real cameras. This page stands in for a motionEye server so that anyone can try the motionEye app. No username or password is needed. Select a camera to enlarge it, and select it again to go back.</p>
+  <p>Videos, shortened and resized, from Wikimedia Commons:
+    <a href="https://commons.wikimedia.org/wiki/File:Chipping_sparrow_and_black-capped_chickadee.webm">Bird feeder</a> by kev0nte 77x, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    <a href="https://commons.wikimedia.org/wiki/File:Cars_driving_at_night.webm">Highway</a> by Editor, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    <a href="https://commons.wikimedia.org/wiki/File:Silver_Lake_Coyote_Family_(32576707436).webm">Garden</a> by Santa Monica Mountains NRA, public domain.
+    <a href="https://commons.wikimedia.org/wiki/File:BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm">Parking lot</a> by Supercircuits, public domain.</p>
+</footer>
+<script>
+  const main = document.getElementById('cameras');
+  const buttons = [...main.querySelectorAll('button')];
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const open = main.classList.toggle('one');
+    buttons.forEach((b) => b.classList.toggle('open', open && b === button));
+  }));
+  const tick = () => {
+    const now = new Date().toLocaleTimeString([], { hour12: false });
+    buttons.forEach((b) => { b.querySelector('.time').textContent = now; });
+  };
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
